@@ -1,0 +1,3207 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Census 2027 — Nazari Naksha Guide</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi:ital@0;1&family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <style>
+        :root {
+            --saffron: #FF6B00;
+            --saffron-light: #FF8C33;
+            --saffron-pale: #FFF3E8;
+            --green: #046A38;
+            --green-light: #0A8C4A;
+            --green-pale: #E8F5EE;
+            --navy: #0A1628;
+            --navy-mid: #1A2E4A;
+            --slate: #3A4E6A;
+            --muted: #6B7E9A;
+            --rule: #D6E0EC;
+            --white: #FAFCFF;
+            --paper: #F5F2EC;
+            --gold: #C8960C;
+            --red-mark: #D12B2B;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--navy);
+            font-size: 16px;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ─── HEADER ─── */
+        header {
+            background: var(--navy);
+            color: white;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .header-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, var(--saffron) 33.3%, white 33.3% 66.6%, var(--green) 66.6%);
+        }
+
+        .header-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ashoka-icon {
+            width: 36px;
+            height: 36px;
+            opacity: 0.9;
+        }
+
+        .header-title {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.1rem;
+            line-height: 1.2;
+            color: white;
+        }
+
+        .header-title span {
+            display: block;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        nav {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        nav a {
+            color: rgba(255, 255, 255, 0.75);
+            text-decoration: none;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 5px 11px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            color: white;
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 60%, #0d3d1f 100%);
+            color: white;
+            padding: 64px 24px 72px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 120%, rgba(255, 107, 0, 0.12) 0%, transparent 70%);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 107, 0, 0.15);
+            border: 1px solid rgba(255, 107, 0, 0.4);
+            color: var(--saffron-light);
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            line-height: 1.15;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .hero h1 em {
+            font-style: italic;
+            color: var(--saffron-light);
+        }
+
+        .hero-sub {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.65);
+            max-width: 540px;
+            margin: 0 auto 32px;
+        }
+
+        .hero-pills {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 8px 18px;
+            border-radius: 24px;
+            font-size: 0.83rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .pill:hover {
+            background: var(--saffron);
+            border-color: var(--saffron);
+            color: white;
+        }
+
+        /* ─── GOLDEN RULE BANNER ─── */
+        .golden-rule {
+            background: linear-gradient(135deg, var(--saffron) 0%, #FF8C00 100%);
+            color: white;
+            padding: 20px 24px;
+            text-align: center;
+        }
+
+        .golden-rule p {
+            max-width: 700px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .golden-rule strong {
+            font-weight: 800;
+            font-size: 1.05rem;
+        }
+
+        /* ─── MAIN LAYOUT ─── */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px 80px;
+        }
+
+        /* ─── SECTION TITLES ─── */
+        .section-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            margin: 56px 0 28px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--rule);
+        }
+
+        .section-number {
+            flex-shrink: 0;
+            width: 48px;
+            height: 48px;
+            background: var(--navy);
+            color: white;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .section-header h2 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.75rem;
+            line-height: 1.2;
+            color: var(--navy);
+        }
+
+        .section-header p {
+            font-size: 0.88rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ─── CHECKLIST ─── */
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 32px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: var(--green-pale);
+            border: 1px solid rgba(4, 106, 56, 0.15);
+            border-radius: 10px;
+            padding: 14px 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .check-item:hover {
+            border-color: var(--green);
+        }
+
+        .check-item.done {
+            background: #d0f0e0;
+        }
+
+        .check-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--green);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .check-item label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .check-item .check-detail {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        /* ─── SYMBOL LIBRARY ─── */
+        .symbol-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .symbol-card {
+            border: 1.5px solid var(--rule);
+            border-radius: 12px;
+            padding: 16px;
+            background: white;
+            transition: box-shadow 0.2s, border-color 0.2s;
+            text-align: center;
+        }
+
+        .symbol-card:hover {
+            box-shadow: 0 4px 20px rgba(10, 22, 40, 0.1);
+            border-color: var(--slate);
+        }
+
+        .symbol-card .symbol-vis {
+            height: 54px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .symbol-card h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 4px;
+        }
+
+        .symbol-card p {
+            font-size: 0.76rem;
+            color: var(--muted);
+            line-height: 1.4;
+        }
+
+        /* SVG symbol helpers */
+        .sym-svg {
+            overflow: visible;
+        }
+
+        /* ─── ROAD TYPES TABLE ─── */
+        .road-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 32px;
+            font-size: 0.88rem;
+        }
+
+        .road-table th {
+            background: var(--navy);
+            color: white;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .road-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--rule);
+            vertical-align: middle;
+        }
+
+        .road-table tr:hover td {
+            background: var(--saffron-pale);
+        }
+
+        .road-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .road-line-preview {
+            display: flex;
+            align-items: center;
+            height: 20px;
+        }
+
+        /* ─── PHASES ─── */
+        .phases {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        @media (max-width: 680px) {
+            .phases {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .phase-card {
+            border-radius: 14px;
+            padding: 24px 20px;
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .phase-card:nth-child(1) {
+            background: #EEF4FF;
+            border-color: #AABFEE;
+        }
+
+        .phase-card:nth-child(2) {
+            background: var(--saffron-pale);
+            border-color: #FFBA80;
+        }
+
+        .phase-card:nth-child(3) {
+            background: var(--green-pale);
+            border-color: #80C8A0;
+        }
+
+        .phase-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 3rem;
+            line-height: 1;
+            opacity: 0.12;
+            position: absolute;
+            top: 12px;
+            right: 16px;
+        }
+
+        .phase-card h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+        }
+
+        .phase-card ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .phase-card ul li {
+            padding: 5px 0 5px 20px;
+            font-size: 0.85rem;
+            position: relative;
+            border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+            line-height: 1.4;
+        }
+
+        .phase-card ul li:last-child {
+            border-bottom: none;
+        }
+
+        .phase-card ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--saffron);
+            font-weight: 700;
+        }
+
+        /* ─── SPIRAL NUMBERING ─── */
+        .spiral-container {
+            background: var(--paper);
+            border: 2px solid var(--rule);
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        @media (max-width: 680px) {
+            .spiral-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .spiral-rules h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            color: var(--navy);
+        }
+
+        .rule-item {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            align-items: flex-start;
+        }
+
+        .rule-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--navy);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .rule-item p {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            padding-top: 4px;
+        }
+
+        /* ─── WARNING BOXES ─── */
+        .warning-box {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+
+        .warning-box.danger {
+            background: #FFF0F0;
+            border-color: var(--red-mark);
+        }
+
+        .warning-box.info {
+            background: #EEF4FF;
+            border-color: #4A80EE;
+        }
+
+        .warning-box.tip {
+            background: var(--saffron-pale);
+            border-color: var(--saffron);
+        }
+
+        .warning-box.success {
+            background: var(--green-pale);
+            border-color: var(--green);
+        }
+
+        .warning-box .wb-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .warning-box h4 {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .warning-box p {
+            font-size: 0.87rem;
+            line-height: 1.55;
+        }
+
+        /* ─── LANDMARK DIRECTORY ─── */
+        .landmark-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px;
+            margin-bottom: 32px;
+        }
+
+        .landmark-card {
+            border: 1.5px solid var(--rule);
+            border-radius: 10px;
+            padding: 14px;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: border-color 0.2s;
+        }
+
+        .landmark-card:hover {
+            border-color: var(--navy);
+        }
+
+        .lm-badge {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--navy);
+            color: white;
+            font-weight: 800;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-family: 'DM Serif Display', serif;
+            overflow: hidden;
+        }
+
+        .landmark-card h4 {
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .landmark-card p {
+            font-size: 0.74rem;
+            color: var(--muted);
+            margin-top: 1px;
+        }
+
+        /* ─── SUBMISSION STEPS ─── */
+        .submit-steps {
+            counter-reset: step;
+            margin-bottom: 32px;
+        }
+
+        .submit-step {
+            counter-increment: step;
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--rule);
+            position: relative;
+        }
+
+        .submit-step:last-child {
+            border-bottom: none;
+        }
+
+        .step-num {
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--navy), var(--slate));
+            color: white;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-step:not(:last-child) .step-num::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: calc(100% + 22px);
+            background: var(--rule);
+            z-index: 0;
+        }
+
+        .step-content h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            color: var(--navy);
+        }
+
+        .step-content p {
+            font-size: 0.87rem;
+            color: var(--slate);
+            line-height: 1.55;
+        }
+
+        .step-tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-bottom: 6px;
+        }
+
+        .step-tag.field {
+            background: #E0F0FF;
+            color: #1A55A8;
+        }
+
+        .step-tag.app {
+            background: var(--saffron-pale);
+            color: #994000;
+        }
+
+        .step-tag.supervisor {
+            background: var(--green-pale);
+            color: #025A2E;
+        }
+
+        /* ─── PROGRESS TRACKER ─── */
+        .progress-tracker {
+            background: var(--navy);
+            border-radius: 16px;
+            padding: 28px 28px 24px;
+            margin: 40px 0;
+            color: white;
+        }
+
+        .progress-tracker h3 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tracker-tasks {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 500px) {
+            .tracker-tasks {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .tracker-task {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .tracker-task:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .tracker-task.done {
+            background: rgba(4, 106, 56, 0.25);
+            border-color: rgba(4, 106, 56, 0.5);
+        }
+
+        .tracker-task input[type="checkbox"] {
+            accent-color: #2ECC71;
+            width: 16px;
+            height: 16px;
+        }
+
+        .tracker-task label {
+            font-size: 0.83rem;
+            color: rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            line-height: 1.3;
+        }
+
+        .progress-bar-wrap {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green-light), #2ECC71);
+            border-radius: 8px;
+            transition: width 0.4s ease;
+            width: 0%;
+        }
+
+        .progress-label {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: var(--navy);
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+            padding: 32px 24px;
+            font-size: 0.8rem;
+            margin-top: 60px;
+        }
+
+        footer strong {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ─── MISC ─── */
+        .tag-label {
+            display: inline-block;
+            background: var(--saffron-pale);
+            color: #994000;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 3px 9px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 600px) {
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            .header-inner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            nav {
+                justify-content: flex-start;
+            }
+        }
+
+        .info-card {
+            border: 1.5px solid var(--rule);
+            border-radius: 12px;
+            padding: 20px;
+            background: white;
+        }
+
+        .info-card h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--navy);
+        }
+
+        .info-card p,
+        .info-card li {
+            font-size: 0.86rem;
+            color: var(--slate);
+            line-height: 1.55;
+        }
+
+        .info-card ul {
+            padding-left: 16px;
+            margin-top: 6px;
+        }
+
+        .info-card ul li {
+            margin-bottom: 4px;
+        }
+
+        /* Notation box */
+        .notation-box {
+            background: var(--paper);
+            border: 2px dashed var(--rule);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .notation-example {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 2px solid var(--navy);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.3rem;
+            line-height: 1.2;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .notation-box p {
+            font-size: 0.87rem;
+            line-height: 1.6;
+            color: var(--slate);
+        }
+
+        .notation-box strong {
+            color: var(--navy);
+        }
+
+        /* ─── TOAST NOTIFICATION ─── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--green);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── RESET BUTTON ─── */
+        .reset-btn {
+            background: rgba(209,43,43,0.1);
+            border: 1px solid rgba(209,43,43,0.3);
+            color: var(--red-mark);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+        }
+        .reset-btn:hover {
+            background: var(--red-mark);
+            color: white;
+        }
+
+        /* ─── TIMELINE BANNER ─── */
+        .timeline-banner {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #0A1628 0%, #1A2E4A 100%);
+        }
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: rgba(255,255,255,0.85);
+            font-size: 0.82rem;
+            font-weight: 500;
+        }
+        .timeline-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .timeline-dot.phase1 { background: var(--saffron); }
+        .timeline-dot.phase2 { background: var(--green-light); }
+        .timeline-dot.active { box-shadow: 0 0 0 3px rgba(255,107,0,0.3); }
+
+        /* ─── HAIDERPUR MAP SECTION ─── */
+        .area-map-section {
+            margin: 40px 0;
+        }
+        .area-map-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @media (max-width: 768px) {
+            .area-map-wrapper { grid-template-columns: 1fr; }
+        }
+        .leaflet-container-wrap {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 2px solid var(--rule);
+            height: 480px;
+            position: relative;
+        }
+        #haiderpur-map { height: 100%; width: 100%; }
+        .area-info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .area-info-card {
+            background: white;
+            border: 1.5px solid var(--rule);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .area-info-card h4 {
+            font-family: 'DM Serif Display', serif;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .area-info-card p, .area-info-card li {
+            font-size: 0.82rem;
+            color: var(--slate);
+            line-height: 1.5;
+        }
+        .area-info-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        .area-info-card ul li {
+            padding: 4px 0 4px 16px;
+            position: relative;
+        }
+        .area-info-card ul li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--saffron);
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+        .area-badge {
+            display: inline-block;
+            background: var(--navy);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        /* ─── MAP BOARD MODAL ─── */
+        .map-board-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: #0A1628;
+        }
+        .map-board-overlay.active { display: flex; flex-direction: column; }
+        .mb-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: var(--navy-mid);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .mb-header h3 {
+            font-family: 'DM Serif Display', serif;
+            color: white;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+        .mb-header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .mb-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.8);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .mb-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+        .mb-btn.primary { background: var(--saffron); border-color: var(--saffron); color: white; }
+        .mb-btn.primary:hover { background: var(--saffron-light); }
+        .mb-btn.danger { border-color: rgba(209,43,43,0.5); color: #ff6b6b; }
+        .mb-btn.danger:hover { background: rgba(209,43,43,0.2); }
+        .mb-close {
+            width: 36px; height: 36px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .mb-close:hover { background: rgba(209,43,43,0.3); }
+        .mb-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Toolbar */
+        .mb-toolbar {
+            width: 220px;
+            background: #111D30;
+            padding: 12px;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+        }
+        /* Tablet: icon-only sidebar */
+        @media (max-width: 1024px) and (min-width: 601px) {
+            .mb-toolbar { width: 56px; padding: 6px; }
+            .mb-tool-label, .mb-section-title { display: none; }
+            .mb-tool { padding: 8px; justify-content: center; }
+            .mb-tool-icon { width: 28px; height: 28px; font-size: 1rem; }
+            .mb-prop-row { flex-direction: column; gap: 4px; }
+            .mb-prop-label { min-width: auto; }
+            .mb-guide-panel { display: none; }
+        }
+        /* Phone: horizontal toolbar at bottom */
+        @media (max-width: 600px) {
+            .mb-body { flex-direction: column-reverse; }
+            .mb-toolbar {
+                width: 100%;
+                height: auto;
+                max-height: 140px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                border-right: none;
+                border-top: 1px solid rgba(255,255,255,0.1);
+                padding: 8px;
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 4px;
+                align-items: flex-start;
+            }
+            .mb-tool-label, .mb-section-title, .mb-prop-row, .mb-prop-label { display: none; }
+            .mb-tool-group {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+            .mb-tool {
+                width: auto;
+                padding: 10px;
+                justify-content: center;
+                min-width: 44px;
+                min-height: 44px;
+            }
+            .mb-tool-icon { width: 28px; height: 28px; font-size: 1.1rem; }
+            .mb-guide-panel { display: none; }
+            .mb-header h3 { font-size: 0.85rem; }
+            .mb-header { padding: 8px 10px; }
+            .mb-header-actions { gap: 4px; }
+            .mb-btn { padding: 5px 8px; font-size: 0.7rem; }
+            .mb-close { width: 32px; height: 32px; }
+            .mb-statusbar { font-size: 0.65rem; padding: 4px 10px; }
+            .mb-canvas-wrap { touch-action: none; }
+        }
+        .mb-section-title {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255,255,255,0.35);
+            margin: 12px 0 6px;
+        }
+        .mb-section-title:first-child { margin-top: 0; }
+        .mb-tool-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .mb-tool {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            background: transparent;
+            color: rgba(255,255,255,0.65);
+            font-size: 0.76rem;
+            font-weight: 500;
+            transition: all 0.15s;
+            width: 100%;
+            text-align: left;
+        }
+        .mb-tool:hover { background: rgba(255,255,255,0.06); color: white; }
+        .mb-tool.active {
+            background: rgba(255,107,0,0.15);
+            border-color: rgba(255,107,0,0.4);
+            color: var(--saffron-light);
+        }
+        .mb-tool-icon {
+            width: 22px; height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+        }
+
+        /* Canvas area */
+        .mb-canvas-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .mb-canvas-wrap {
+            flex: 1;
+            overflow: auto;
+            background: #1a1a2e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #mapCanvas {
+            background: white;
+            cursor: crosshair;
+            box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+            max-width: 100%;
+            height: auto;
+            touch-action: none;
+        }
+        .mb-statusbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 16px;
+            background: #111D30;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        /* Guide panel */
+        .mb-guide-panel {
+            width: 240px;
+            background: #111D30;
+            padding: 16px;
+            overflow-y: auto;
+            border-left: 1px solid rgba(255,255,255,0.08);
+            flex-shrink: 0;
+        }
+        @media (max-width: 900px) {
+            .mb-guide-panel { display: none; }
+        }
+        .mb-guide-title {
+            font-family: 'DM Serif Display', serif;
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+        }
+        .mb-guide-step {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        .mb-guide-step:hover { background: rgba(255,255,255,0.04); }
+        .mb-guide-step.active {
+            background: rgba(255,107,0,0.1);
+            border-color: rgba(255,107,0,0.3);
+        }
+        .mb-guide-step.completed {
+            opacity: 0.5;
+        }
+        .mb-guide-num {
+            width: 22px; height: 22px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.5);
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .mb-guide-step.active .mb-guide-num {
+            background: var(--saffron);
+            color: white;
+        }
+        .mb-guide-step.completed .mb-guide-num {
+            background: var(--green);
+            color: white;
+        }
+        .mb-guide-text {
+            font-size: 0.78rem;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.3;
+        }
+        .mb-guide-step.active .mb-guide-text { color: rgba(255,255,255,0.9); }
+
+        /* Color/size pickers */
+        .mb-prop-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding: 6px 0;
+        }
+        .mb-prop-label {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.4);
+            min-width: 40px;
+        }
+        .mb-size-slider {
+            flex: 1;
+            accent-color: var(--saffron);
+            height: 4px;
+        }
+
+        /* Open Map Board button */
+        .open-mapboard-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--saffron), #FF8C00);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255,107,0,0.3);
+            text-decoration: none;
+        }
+        .open-mapboard-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(255,107,0,0.4);
+        }
+
+        /* Legal box */
+        .legal-box {
+            background: linear-gradient(135deg, #1a0a0a, #2a1515);
+            border: 1px solid rgba(209,43,43,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            color: rgba(255,255,255,0.85);
+        }
+        .legal-box h4 {
+            color: #ff6b6b;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .legal-box p {
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="header-stripe"></div>
+        <div class="header-inner">
+            <div class="header-brand">
+                <svg class="ashoka-icon" viewBox="0 0 36 36" fill="none">
+                    <circle cx="18" cy="18" r="16" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
+                    <circle cx="18" cy="18" r="6" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="1.5" />
+                    <circle cx="18" cy="18" r="2" fill="rgba(255,255,255,0.9)" />
+                    <!-- Spokes -->
+                    <line x1="18" y1="12" x2="18" y2="2" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" />
+                    <line x1="18" y1="24" x2="18" y2="34" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" />
+                    <line x1="12" y1="18" x2="2" y2="18" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" />
+                    <line x1="24" y1="18" x2="34" y2="18" stroke="rgba(255,255,255,0.6)" stroke-width="1.2" />
+                    <line x1="13.7" y1="13.7" x2="6.4" y2="6.4" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" />
+                    <line x1="22.3" y1="22.3" x2="29.6" y2="29.6" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" />
+                    <line x1="22.3" y1="13.7" x2="29.6" y2="6.4" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" />
+                    <line x1="13.7" y1="22.3" x2="6.4" y2="29.6" stroke="rgba(255,255,255,0.5)" stroke-width="1.2" />
+                </svg>
+                <div class="header-title">
+                    Census 2027 Field Guide
+                    <span>Nazari Naksha — Enumerator Reference</span>
+                </div>
+            </div>
+            <nav>
+                <a href="#prerequisites">Checklist</a>
+                <a href="#symbols">Symbols</a>
+                <a href="#phases">Phases</a>
+                <a href="#numbering">Numbering</a>
+                <a href="#submission">Submit</a>
+                <a href="#area-map">📍 My Area</a>
+                <a href="#tracker">My Progress</a>
+                <a href="#" onclick="openMapBoard(); return false;" style="background:var(--saffron);color:white;border-color:var(--saffron)">🗺️ Map Board</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-badge">जनगणना 2027 · Census of India</div>
+        <h1>Nazari Naksha<br><em>Complete Field Guide</em></h1>
+        <p class="hero-sub">Your step-by-step reference for preparing the Housing Listing Block layout map — from first
+            visit to supervisor submission.</p>
+        <div class="hero-pills">
+            <a class="pill" href="#prerequisites">📋 Pre-Field Checklist</a>
+            <a class="pill" href="#symbols">🗺️ Symbol Library</a>
+            <a class="pill" href="#numbering">🔢 Spiral Numbering</a>
+            <a class="pill" href="#area-map">📍 Haiderpur Map</a>
+            <a class="pill" href="#tracker">✅ Track My Duties</a>
+            <button class="open-mapboard-btn" onclick="openMapBoard()" style="margin-top:12px">🗺️ Open Nazari Naksha Board</button>
+        </div>
+    </section>
+
+    <!-- GOLDEN RULE -->
+    <div class="golden-rule">
+        <p>⭐ <strong>The Golden Rule:</strong> Every house must be counted exactly once — <strong>No Omission, No
+                Duplication.</strong> Every symbol must match the official standard.</p>
+    </div>
+
+    <!-- TIMELINE BANNER -->
+    <div class="timeline-banner">
+        <div class="timeline-item">
+            <div class="timeline-dot phase1 active"></div>
+            <span><strong>Phase 1 — Houselisting:</strong> Apr–Sep 2026</span>
+        </div>
+        <div class="timeline-item">
+            <div class="timeline-dot phase2"></div>
+            <span><strong>Phase 2 — Population Enumeration:</strong> Feb 2027</span>
+        </div>
+        <div class="timeline-item" style="color:rgba(255,255,255,0.5);font-size:0.75rem">
+            Census Act, 1948 · Census Rules, 1990
+        </div>
+    </div>
+
+    <main>
+
+        <!-- ─── SECTION 1: PREREQUISITES ─── -->
+        <div class="section-header" id="prerequisites">
+            <div class="section-number">1</div>
+            <div>
+                <h2>Pre-Field Checklist</h2>
+                <p>Verify everything before leaving for your assigned block. Tick each item off.</p>
+            </div>
+        </div>
+
+        <div class="warning-box info">
+            <div class="wb-icon">ℹ️</div>
+            <div>
+                <h4>Before You Begin</h4>
+                <p>The HLO app must be installed, and your Appointment Letter from your Charge Officer must be on hand.
+                    The layout map PDF for your block can be downloaded directly through the HLO App's <strong>HLB
+                        Map</strong> section (sidebar → three-line menu). Citizens can also self-enumerate via the official
+                    web portal using a <strong>Self-Enumeration ID</strong> — verify these entries during your visit.</p>
+            </div>
+        </div>
+
+        <div class="checklist-grid">
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c1"><label for="c1">Appointment Letter
+                    <div class="check-detail">Issued by your Charge Officer — carry original</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c2"><label for="c2">Assignment Message / Work Order
+                    <div class="check-detail">Confirm your HLB number and boundaries</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c3"><label for="c3">HLO App Logged In
+                    <div class="check-detail">Android 11+ / iOS 15+ · 4GB RAM · PIN set</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c4"><label for="c4">Layout Map PDF Downloaded
+                    <div class="check-detail">HLO App → Menu → HLB Map → Download</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c5"><label for="c5">Official Blank Map Sheets
+                    <div class="check-detail">At least 2 copies from your Charge Officer</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c6"><label for="c6">Pencil + Eraser (for rough draft)
+                    <div class="check-detail">Always draft on rough paper first!</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c7"><label for="c7">Black/Blue Pen (final map)
+                    <div class="check-detail">Final submission must be in ink</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c8"><label for="c8">Ruler / Scale
+                    <div class="check-detail">For drawing straight boundary lines</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c9"><label for="c9">Phone Fully Charged
+                    <div class="check-detail">+ carry a power bank if possible</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c10"><label for="c10">Know Your Starting Corner
+                    <div class="check-detail">Numbering always starts from North-West</div>
+                </label>
+            </div>
+            <div class="check-item" onclick="toggleCheck(this, event)">
+                <input type="checkbox" id="c11"><label for="c11">North Direction Arrow Ready
+                    <div class="check-detail">Every map must have a North (↑ N) indicator</div>
+                </label>
+            </div>
+        </div>
+
+        <div class="warning-box tip">
+            <div class="wb-icon">✏️</div>
+            <div>
+                <h4>Pro Tip: Rough Draft First</h4>
+                <p>Always draw your Nazari Naksha on rough paper or a pencil draft first. Only transfer to the official
+                    sheet once you are satisfied the layout is correct. This keeps the final document clean and
+                    error-free.</p>
+            </div>
+        </div>
+
+        <div class="legal-box">
+            <h4>⚖️ Census Act, 1948 — Know Your Legal Obligations</h4>
+            <p><strong>Section 11 penalties:</strong> Census officers who fail to perform duties, ask offensive/improper questions, or damage census documents may face <strong>imprisonment up to 3 years and/or a fine of ₹1,000</strong>. All individual data is kept strictly confidential and is <strong>not accessible under RTI</strong>. Only aggregated statistics are published.</p>
+        </div>
+
+
+        <!-- ─── SECTION 2: SYMBOL LIBRARY ─── -->
+        <div class="section-header" id="symbols">
+            <div class="section-number">2</div>
+            <div>
+                <h2>Standard Symbol Library</h2>
+                <p>Every symbol is standardized across all enumerators nationally. Do not improvise.</p>
+            </div>
+        </div>
+
+        <div class="tag-label">Boundary & Roads</div>
+        <table class="road-table">
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th style="width:200px">How It Looks on Map</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Block Boundary</strong></td>
+                    <td>
+                        <div class="road-line-preview">
+                            <svg width="160" height="20">
+                                <line x1="0" y1="10" x2="160" y2="10" stroke="#0A1628" stroke-width="2.5"
+                                    stroke-dasharray="10,4,2,4" />
+                            </svg>
+                        </div>
+                    </td>
+                    <td>Dash-dot-dash line (– · – · –). Outermost boundary of your assigned HLB.</td>
+                </tr>
+                <tr>
+                    <td><strong>Paved / Pakka Road</strong></td>
+                    <td>
+                        <div class="road-line-preview">
+                            <svg width="160" height="20">
+                                <line x1="0" y1="10" x2="160" y2="10" stroke="#333" stroke-width="3" />
+                            </svg>
+                        </div>
+                    </td>
+                    <td>Double solid line. Metalled/paved roads including highways.</td>
+                </tr>
+                <tr>
+                    <td><strong>Unpaved / Kaccha Road</strong></td>
+                    <td>
+                        <div class="road-line-preview">
+                            <svg width="160" height="20">
+                                <line x1="0" y1="10" x2="160" y2="10" stroke="#333" stroke-width="2"
+                                    stroke-dasharray="8,5" />
+                            </svg>
+                        </div>
+                    </td>
+                    <td>Dashed single line. Mud tracks, unpaved lanes.</td>
+                </tr>
+                <tr>
+                    <td><strong>Footpath / Gali</strong></td>
+                    <td>
+                        <div class="road-line-preview">
+                            <svg width="160" height="20">
+                                <line x1="0" y1="10" x2="160" y2="10" stroke="#777" stroke-width="1.5"
+                                    stroke-dasharray="3,4" />
+                            </svg>
+                        </div>
+                    </td>
+                    <td>Fine dotted line. Narrow pedestrian alleys.</td>
+                </tr>
+                <tr>
+                    <td><strong>Railway Track</strong></td>
+                    <td>
+                        <div class="road-line-preview">
+                            <svg width="160" height="20">
+                                <line x1="0" y1="10" x2="160" y2="10" stroke="#333" stroke-width="2.5" />
+                                <line x1="10" y1="6" x2="10" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="30" y1="6" x2="30" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="50" y1="6" x2="50" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="70" y1="6" x2="70" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="90" y1="6" x2="90" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="110" y1="6" x2="110" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="130" y1="6" x2="130" y2="14" stroke="#333" stroke-width="1.5" />
+                                <line x1="150" y1="6" x2="150" y2="14" stroke="#333" stroke-width="1.5" />
+                            </svg>
+                        </div>
+                    </td>
+                    <td>Solid line with perpendicular cross-ties (sleepers).</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="tag-label">Building Types</div>
+        <div class="symbol-grid">
+            <div class="symbol-card">
+                <div class="symbol-vis">
+                    <svg width="50" height="50" class="sym-svg">
+                        <rect x="8" y="8" width="34" height="34" fill="white" stroke="#0A1628" stroke-width="2.5" />
+                    </svg>
+                </div>
+                <h4>Pukka House (Residential)</h4>
+                <p>Square, empty centre. Permanent/concrete structure used as a residence.</p>
+            </div>
+            <div class="symbol-card">
+                <div class="symbol-vis">
+                    <svg width="50" height="50" class="sym-svg">
+                        <rect x="8" y="8" width="34" height="34" fill="none" stroke="#0A1628" stroke-width="2.5" />
+                        <line x1="8" y1="8" x2="42" y2="42" stroke="#0A1628" stroke-width="1.5" />
+                        <line x1="8" y1="16" x2="34" y2="42" stroke="#0A1628" stroke-width="1.5" />
+                        <line x1="16" y1="8" x2="42" y2="34" stroke="#0A1628" stroke-width="1.5" />
+                    </svg>
+                </div>
+                <h4>Pukka House (Non-Residential)</h4>
+                <p>Square with diagonal hatching lines inside. Shops, offices, warehouses.</p>
+            </div>
+            <div class="symbol-card">
+                <div class="symbol-vis">
+                    <svg width="50" height="52" class="sym-svg">
+                        <polygon points="25,6 46,46 4,46" fill="white" stroke="#0A1628" stroke-width="2.5" />
+                    </svg>
+                </div>
+                <h4>Kaccha House (Residential)</h4>
+                <p>Triangle, empty centre. Temporary/mud/thatch structure — lived in.</p>
+            </div>
+            <div class="symbol-card">
+                <div class="symbol-vis">
+                    <svg width="50" height="52" class="sym-svg">
+                        <polygon points="25,6 46,46 4,46" fill="none" stroke="#0A1628" stroke-width="2.5" />
+                        <line x1="15" y1="32" x2="35" y2="42" stroke="#0A1628" stroke-width="1.5" />
+                        <line x1="10" y1="40" x2="30" y2="46" stroke="#0A1628" stroke-width="1.5" />
+                        <line x1="21" y1="22" x2="41" y2="42" stroke="#0A1628" stroke-width="1.5" />
+                    </svg>
+                </div>
+                <h4>Kaccha House (Non-Residential)</h4>
+                <p>Triangle with diagonal hatching inside. Temporary non-residential structure.</p>
+            </div>
+        </div>
+
+        <div class="warning-box danger">
+            <div class="wb-icon">⚠️</div>
+            <div>
+                <h4>Critical Distinction: Residential vs Non-Residential</h4>
+                <p><strong>Empty centre = Residential</strong> (people live/sleep there). <strong>Diagonal lines inside
+                        = Non-Residential</strong> (shops, offices, storage, etc.). Getting this wrong will cause errors
+                    in the housing census count. When in doubt, ask the occupant directly.</p>
+            </div>
+        </div>
+
+        <div class="tag-label">Landmark Icons</div>
+        <div class="landmark-grid">
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#E3F2FD;border:2px solid #1565C0">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#1565C0" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="#1565C0"/></svg>
+                </div>
+                <div>
+                    <h4>Well</h4>
+                    <p>Water source (kuan) — circle with dot</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#E3F2FD;border:2px solid #1976D2">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><polygon points="6,6 22,6 14,24" fill="#E3F2FD" stroke="#1976D2" stroke-width="2"/><line x1="14" y1="6" x2="14" y2="2" stroke="#1976D2" stroke-width="2"/></svg>
+                </div>
+                <div>
+                    <h4>Hand Pump</h4>
+                    <p>Public/private handpump — inverted triangle</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#E1F5FE;border:2px solid #0277BD">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><path d="M2,10 Q8,4 14,10 Q20,16 26,10" fill="none" stroke="#0277BD" stroke-width="2.5"/><path d="M2,17 Q8,11 14,17 Q20,23 26,17" fill="none" stroke="#0277BD" stroke-width="2.5"/></svg>
+                </div>
+                <div>
+                    <h4>River / Nala</h4>
+                    <p>Wavy blue lines on map</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#FFF3E0;border:2px solid #E65100">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><line x1="8" y1="24" x2="8" y2="4" stroke="#E65100" stroke-width="2"/><polygon points="8,4 22,9 8,14" fill="#FF6B00"/></svg>
+                </div>
+                <div>
+                    <h4>Temple / Mandir</h4>
+                    <p>Religious: flag pennant on pole</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#EDE7F6;border:2px solid #4A148C">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#4A148C" stroke-width="2"/><text x="14" y="18" text-anchor="middle" fill="#4A148C" font-size="16">☪</text></svg>
+                </div>
+                <div>
+                    <h4>Mosque / Masjid</h4>
+                    <p>Religious: crescent symbol</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#FCE4EC;border:2px solid #880E4F">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><line x1="14" y1="4" x2="14" y2="24" stroke="#880E4F" stroke-width="2.5"/><line x1="7" y1="10" x2="21" y2="10" stroke="#880E4F" stroke-width="2.5"/></svg>
+                </div>
+                <div>
+                    <h4>Church / Girja</h4>
+                    <p>Religious: cross symbol</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#FFF8E1;border:2px solid #F57F17">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#F57F17" stroke-width="2"/><text x="14" y="18" text-anchor="middle" fill="#F57F17" font-size="16">☬</text></svg>
+                </div>
+                <div>
+                    <h4>Gurudwara</h4>
+                    <p>Sikh: Khanda symbol in circle</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#E8F5E9;border:2px solid #2E7D32">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><rect x="4" y="12" width="16" height="12" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/><line x1="20" y1="12" x2="20" y2="4" stroke="#2E7D32" stroke-width="1.5"/><polygon points="20,4 28,7 20,10" fill="#2E7D32"/></svg>
+                </div>
+                <div>
+                    <h4>School</h4>
+                    <p>Building with flag — primary/middle/high</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#E0F2F1;border:2px solid #00695C">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><rect x="6" y="12" width="16" height="12" fill="#E0F2F1" stroke="#00695C" stroke-width="2"/><polygon points="4,12 14,4 24,12" fill="#B2DFDB" stroke="#00695C" stroke-width="2"/></svg>
+                </div>
+                <div>
+                    <h4>Panchayat Bhavan</h4>
+                    <p>Village council — house shape</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#ECEFF1;border:2px solid #37474F">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><rect x="4" y="8" width="20" height="14" fill="#ECEFF1" stroke="#37474F" stroke-width="2"/><polyline points="4,8 14,16 24,8" fill="none" stroke="#37474F" stroke-width="1.5"/></svg>
+                </div>
+                <div>
+                    <h4>Post Office</h4>
+                    <p>Dak ghar — envelope shape</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#F3E5F5;border:2px solid #6A1B9A">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><rect x="5" y="5" width="18" height="18" fill="#F3E5F5" stroke="#6A1B9A" stroke-width="2"/><rect x="12" y="7" width="4" height="14" fill="#D32F2F"/><rect x="7" y="12" width="14" height="4" fill="#D32F2F"/></svg>
+                </div>
+                <div>
+                    <h4>Hospital / PHC</h4>
+                    <p>Health centre — red cross in square</p>
+                </div>
+            </div>
+            <div class="landmark-card">
+                <div class="lm-badge" style="background:#FCE4EC;border:2px solid #AD1457">
+                    <svg width="28" height="28" viewBox="0 0 28 28"><polygon points="6,8 14,4 22,8" fill="none" stroke="#AD1457" stroke-width="2"/><line x1="6" y1="22" x2="22" y2="22" stroke="#AD1457" stroke-width="2"/><line x1="10" y1="8" x2="10" y2="22" stroke="#AD1457" stroke-width="1.5"/><line x1="14" y1="8" x2="14" y2="22" stroke="#AD1457" stroke-width="1.5"/><line x1="18" y1="8" x2="18" y2="22" stroke="#AD1457" stroke-width="1.5"/></svg>
+                </div>
+                <div>
+                    <h4>Bank</h4>
+                    <p>Bank — classical columns</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ─── SECTION 3: THREE-PHASE PROCESS ─── -->
+        <div class="section-header" id="phases">
+            <div class="section-number">3</div>
+            <div>
+                <h2>The Three-Phase Process</h2>
+                <p>The Nazari Naksha preparation follows a strict three-phase workflow. Do not skip phases.</p>
+            </div>
+        </div>
+
+        <div class="phases">
+            <div class="phase-card">
+                <div class="phase-number">1</div>
+                <h3>📖 Study & Verify</h3>
+                <ul>
+                    <li>Download HLB Map from HLO App</li>
+                    <li>Study the satellite boundaries carefully</li>
+                    <li>Note the North-West and South-East corners</li>
+                    <li>Physically visit the assigned block on foot</li>
+                    <li>Identify all actual roads, lanes, and paths</li>
+                    <li>Note landmarks visible on ground vs map</li>
+                </ul>
+            </div>
+            <div class="phase-card">
+                <div class="phase-number">2</div>
+                <h3>✏️ Draft the Map</h3>
+                <ul>
+                    <li>Draw block boundary (dash-dot line) first</li>
+                    <li>Add all roads using correct line types</li>
+                    <li>Mark all buildings (□ pukka, △ kaccha)</li>
+                    <li>Add residential/non-residential hatching</li>
+                    <li>Mark water sources, religious sites, institutions</li>
+                    <li>Number all buildings using spiral method</li>
+                </ul>
+            </div>
+            <div class="phase-card">
+                <div class="phase-number">3</div>
+                <h3>✅ Verify & Submit</h3>
+                <ul>
+                    <li>Cross-check with satellite map in HLO App</li>
+                    <li>Verify no building is missed or doubled</li>
+                    <li>Count total buildings — record clearly</li>
+                    <li>Get Supervisor signature on map</li>
+                    <li>Submit 2 physical copies to Charge Officer</li>
+                    <li>Enter data in HLO App and sync</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="warning-box success">
+            <div class="wb-icon">📱</div>
+            <div>
+                <h4>HLO App: Cross-Verification</h4>
+                <p>After drafting, open your HLO App → HLB Map. The satellite image shows your block with a red/white
+                    boundary. Compare each building and road on your hand-drawn map against this satellite view. Any
+                    structure visible on satellite but missing from your map must be added before submission.</p>
+            </div>
+        </div>
+
+
+        <!-- ─── SECTION 4: SPIRAL NUMBERING ─── -->
+        <div class="section-header" id="numbering">
+            <div class="section-number">4</div>
+            <div>
+                <h2>Spiral Numbering Method</h2>
+                <p>The official method for assigning census house numbers to every building in sequence.</p>
+            </div>
+        </div>
+
+        <div class="spiral-container">
+            <div class="spiral-rules">
+                <h3>Rules for Spiral Numbering</h3>
+
+                <div class="rule-item">
+                    <div class="rule-dot">1</div>
+                    <p><strong>Always start at the North-West corner</strong> of your block. This is your building
+                        number 1.</p>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-dot">2</div>
+                    <p><strong>Move clockwise in a spiral</strong>, covering the outer boundary first before moving
+                        inward.</p>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-dot">3</div>
+                    <p><strong>Cover each road fully</strong> before turning. Do not jump across streets.</p>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-dot">4</div>
+                    <p><strong>Number every structure</strong> — pukka and kaccha, residential and non-residential. Do
+                        not skip any.</p>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-dot">5</div>
+                    <p><strong>End at the South-East corner</strong>. The last building number should be near this
+                        corner.</p>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-dot">6</div>
+                    <p><strong>No duplicates allowed.</strong> Each building gets exactly one number. If a building has
+                        multiple census houses inside, sub-numbering applies.</p>
+                </div>
+            </div>
+
+            <!-- Spiral diagram -->
+            <div>
+                <div
+                    style="text-align:center; margin-bottom: 12px; font-size: 0.8rem; color: var(--muted); font-weight:600; letter-spacing:0.05em; text-transform:uppercase;">
+                    Spiral Flow Diagram</div>
+                <svg viewBox="0 0 300 300" width="100%"
+                    style="max-width:300px; display:block; margin:0 auto; background:white; border:2px solid var(--rule); border-radius:12px; padding:8px">
+
+                    <!-- Compass -->
+                    <text x="150" y="20" text-anchor="middle" font-size="11" fill="#999"
+                        font-family="DM Sans,sans-serif">N</text>
+                    <text x="150" y="295" text-anchor="middle" font-size="11" fill="#999"
+                        font-family="DM Sans,sans-serif">S</text>
+                    <text x="12" y="155" text-anchor="middle" font-size="11" fill="#999"
+                        font-family="DM Sans,sans-serif">W</text>
+                    <text x="288" y="155" text-anchor="middle" font-size="11" fill="#999"
+                        font-family="DM Sans,sans-serif">E</text>
+
+                    <!-- Outer boundary -->
+                    <rect x="30" y="30" width="240" height="240" fill="none" stroke="#0A1628" stroke-width="2"
+                        stroke-dasharray="8,3,2,3" />
+
+                    <!-- NW start marker -->
+                    <circle cx="30" cy="30" r="6" fill="#046A38" />
+                    <text x="38" y="24" font-size="9" fill="#046A38" font-weight="700"
+                        font-family="DM Sans,sans-serif">START (NW)</text>
+
+                    <!-- SE end marker -->
+                    <circle cx="270" cy="270" r="6" fill="#D12B2B" />
+                    <text x="210" y="285" font-size="9" fill="#D12B2B" font-weight="700"
+                        font-family="DM Sans,sans-serif">END (SE)</text>
+
+                    <!-- Spiral path (clockwise from NW) -->
+                    <!-- Outer pass -->
+                    <path d="M 30 30 L 270 30" stroke="#FF6B00" stroke-width="2.5" fill="none"
+                        marker-end="url(#arrow)" />
+                    <path d="M 270 30 L 270 270" stroke="#FF6B00" stroke-width="2.5" fill="none" />
+                    <path d="M 270 270 L 30 270" stroke="#FF6B00" stroke-width="2.5" fill="none" />
+                    <path d="M 30 270 L 30 75" stroke="#FF6B00" stroke-width="2.5" fill="none" />
+
+                    <!-- 2nd loop -->
+                    <path d="M 30 75 L 225 75" stroke="#1A6ECC" stroke-width="2" fill="none" stroke-dasharray="4,2" />
+                    <path d="M 225 75 L 225 225" stroke="#1A6ECC" stroke-width="2" fill="none" stroke-dasharray="4,2" />
+                    <path d="M 225 225 L 75 225" stroke="#1A6ECC" stroke-width="2" fill="none" stroke-dasharray="4,2" />
+                    <path d="M 75 225 L 75 120" stroke="#1A6ECC" stroke-width="2" fill="none" stroke-dasharray="4,2" />
+
+                    <!-- 3rd loop (center) -->
+                    <path d="M 75 120 L 180 120" stroke="#9B27AF" stroke-width="1.5" fill="none"
+                        stroke-dasharray="3,3" />
+                    <path d="M 180 120 L 180 180" stroke="#9B27AF" stroke-width="1.5" fill="none"
+                        stroke-dasharray="3,3" />
+                    <path d="M 180 180 L 120 180" stroke="#9B27AF" stroke-width="1.5" fill="none"
+                        stroke-dasharray="3,3" />
+
+                    <!-- Numbered buildings scattered on map -->
+                    <!-- Row 1 (outer top) -->
+                    <rect x="42" y="38" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="50" y="50" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">1</text>
+
+                    <rect x="78" y="38" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="86" y="50" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">2</text>
+
+                    <rect x="120" y="38" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="128" y="50" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">3</text>
+
+                    <rect x="168" y="38" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="176" y="50" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">4</text>
+
+                    <rect x="210" y="38" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="218" y="50" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">5</text>
+
+                    <!-- Right col -->
+                    <rect x="248" y="65" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="256" y="77" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">6</text>
+
+                    <rect x="248" y="100" width="16" height="16" fill="white" stroke="#333" stroke-width="1.5" />
+                    <text x="256" y="112" text-anchor="middle" font-size="9" fill="#333"
+                        font-family="DM Sans,sans-serif">7</text>
+
+                    <defs>
+                        <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="3" orient="auto">
+                            <path d="M0,0 L0,6 L8,3 z" fill="#FF6B00" />
+                        </marker>
+                    </defs>
+
+                    <!-- Legend -->
+                    <rect x="32" y="140" width="100" height="50" fill="rgba(245,242,236,0.9)" rx="6" stroke="#ddd"
+                        stroke-width="1" />
+                    <line x1="40" y1="155" x2="65" y2="155" stroke="#FF6B00" stroke-width="2.5" />
+                    <text x="70" y="158" font-size="8" fill="#333" font-family="DM Sans,sans-serif">1st pass</text>
+                    <line x1="40" y1="167" x2="65" y2="167" stroke="#1A6ECC" stroke-width="2" stroke-dasharray="4,2" />
+                    <text x="70" y="170" font-size="8" fill="#333" font-family="DM Sans,sans-serif">2nd pass</text>
+                    <line x1="40" y1="179" x2="65" y2="179" stroke="#9B27AF" stroke-width="1.5"
+                        stroke-dasharray="3,3" />
+                    <text x="70" y="182" font-size="8" fill="#333" font-family="DM Sans,sans-serif">3rd pass</text>
+                </svg>
+            </div>
+        </div>
+
+        <div class="tag-label">Number Notation on the Map</div>
+
+        <div class="notation-box">
+            <div class="notation-example" style="font-size:1rem">14<br><span
+                    style="font-size:0.75rem; color:#666">(3)</span></div>
+            <div>
+                <p><strong>Building Number</strong> (e.g., 14) is written clearly next to the building symbol on the
+                    map.</p>
+                <p style="margin-top:8px"><strong>Census House Number in brackets</strong> (e.g., 3) refers to
+                    individual dwelling units within that building. If a single building has 3 families living in it,
+                    you write the building number and then (3) to indicate 3 census houses.</p>
+                <p style="margin-top:8px"><strong>Single-family buildings:</strong> just write the building number. Do
+                    not write (1) unless it clarifies a situation.</p>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div class="info-card">
+                <h4>✅ Correct Numbering</h4>
+                <ul>
+                    <li>Buildings numbered 1, 2, 3… in strict spiral order</li>
+                    <li>Every building on the block is assigned a number</li>
+                    <li>Multi-household buildings show bracket notation</li>
+                    <li>Numbers written legibly inside or beside the symbol</li>
+                </ul>
+            </div>
+            <div class="info-card" style="border-color:#FFBBBB; background:#FFF8F8">
+                <h4>❌ Common Mistakes to Avoid</h4>
+                <ul>
+                    <li>Skipping a building (omission)</li>
+                    <li>Giving the same number to two buildings</li>
+                    <li>Starting from a corner that is not North-West</li>
+                    <li>Numbering randomly instead of spiralling</li>
+                </ul>
+            </div>
+        </div>
+
+
+        <!-- ─── SECTION 5: VERIFICATION & SUBMISSION ─── -->
+        <div class="section-header" id="submission">
+            <div class="section-number">5</div>
+            <div>
+                <h2>Verification &amp; Submission</h2>
+                <p>Critical final steps before handing over your Nazari Naksha to your Charge Officer.</p>
+            </div>
+        </div>
+
+        <div class="submit-steps">
+            <div class="submit-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <div class="step-tag field">Field</div>
+                    <h4>Physical Walk-Through Verification</h4>
+                    <p>After completing the draft map, physically re-walk your entire block one more time. Verify that
+                        every building you can see on the ground has a corresponding symbol and number on your map. Tick
+                        off each structure as you confirm it.</p>
+                </div>
+            </div>
+            <div class="submit-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <div class="step-tag app">HLO App</div>
+                    <h4>Cross-Check Against Satellite Map in HLO App</h4>
+                    <p>Open the HLO App → HLB Map for your block. The satellite view shows the block with its official
+                        boundary. Compare every building, every road, and every landmark on your hand-drawn map against
+                        the satellite image. Any discrepancy must be resolved before finalization.</p>
+                </div>
+            </div>
+            <div class="submit-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <div class="step-tag field">Field</div>
+                    <h4>Count Total Buildings &amp; Census Houses</h4>
+                    <p>Count every numbered building on your map and write the total at the bottom of the map sheet.
+                        Also tally the total number of census houses (sum of all bracket numbers, or 1 per building if
+                        no brackets). These totals must match your HLO App entry.</p>
+                </div>
+            </div>
+            <div class="submit-step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <div class="step-tag supervisor">Supervisor</div>
+                    <h4>Supervisor Review &amp; Signature</h4>
+                    <p>Show your completed Nazari Naksha to your assigned Supervisor. They will verify the map for
+                        completeness, correct symbol usage, and numbering accuracy. Once satisfied, the Supervisor must
+                        sign and date the map. Do not submit without this signature.</p>
+                </div>
+            </div>
+            <div class="submit-step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <div class="step-tag app">HLO App</div>
+                    <h4>Enter Data in HLO App &amp; Sync</h4>
+                    <p>Log into the HLO App and enter all building and census house data for your block. Ensure data is
+                        synced to the server — the app works offline, but you must sync when internet is available.
+                        Never leave the field with un-synced data for more than 24 hours.</p>
+                </div>
+            </div>
+            <div class="submit-step">
+                <div class="step-num">6</div>
+                <div class="step-content">
+                    <div class="step-tag supervisor">Charge Officer</div>
+                    <h4>Submit 2 Physical Copies to Charge Officer</h4>
+                    <p>Prepare two clean, inked copies of the finalized Nazari Naksha (the final version, not the rough
+                        draft). Submit both copies to your Charge Officer. One copy is retained by the Charge Office;
+                        the other is kept at the district level. Confirm receipt in writing.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="warning-box danger">
+            <div class="wb-icon">🚫</div>
+            <div>
+                <h4>Do Not Submit If…</h4>
+                <p>Your map is missing the Supervisor signature · Any building is unnumbered · Roads are not using
+                    correct line types · The total building count does not match your HLO App · The block boundary is
+                    not clearly drawn. These issues must be resolved before submission.</p>
+            </div>
+        </div>
+
+
+        <!-- ─── SECTION 6: PROGRESS TRACKER ─── -->
+        <div id="tracker" class="progress-tracker">
+            <h3>
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                    <circle cx="11" cy="11" r="10" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
+                    <path d="M6 11l4 4 6-7" stroke="#2ECC71" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                My Nazari Naksha Progress
+            </h3>
+            <div class="tracker-tasks">
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t1"><label for="t1">Downloaded block map from HLO App</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t2"><label for="t2">Physically visited assigned block</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t3"><label for="t3">Drew rough draft on plain paper</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t4"><label for="t4">Marked all boundaries (dash-dot line)</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t5"><label for="t5">Added all roads in correct line types</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t6"><label for="t6">Mapped all buildings (□ / △)</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t7"><label for="t7">Added residential/non-residential hatching</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t8"><label for="t8">Marked all landmarks</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t9"><label for="t9">Applied spiral numbering (NW → SE)</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t10"><label for="t10">Cross-verified with HLO App satellite map</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t11"><label for="t11">Obtained Supervisor signature</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t12"><label for="t12">Synced HLO App data to server</label>
+                </div>
+                <div class="tracker-task" onclick="toggleTracker(this, event)">
+                    <input type="checkbox" id="t13"><label for="t13">Submitted 2 copies to Charge Officer</label>
+                </div>
+            </div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-label" id="progressLabel">0 / 13 completed</div>
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div class="section-header">
+            <div class="section-number" style="background: var(--gold)">★</div>
+            <div>
+                <h2>Quick Reference Card</h2>
+                <p>Print this section and carry it in your field kit.</p>
+            </div>
+        </div>
+
+        <div
+            style="background: var(--paper); border: 2px solid var(--rule); border-radius: 16px; padding: 28px; print-color-adjust: exact;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                <div>
+                    <div
+                        style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:8px">
+                        Building Symbols</div>
+                    <div style="font-size:0.83rem; line-height:2">
+                        □ = Pukka Residential<br>
+                        ▨ = Pukka Non-Residential<br>
+                        △ = Kaccha Residential<br>
+                        △̈ = Kaccha Non-Residential<br>
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:8px">
+                        Line Types</div>
+                    <div style="font-size:0.83rem; line-height:2">
+                        – · – = Block Boundary<br>
+                        ═══ = Paved Road<br>
+                        - - - = Unpaved Road<br>
+                        · · · = Footpath/Gali<br>
+                        ─┼─ = Railway Track
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:8px">
+                        Key Landmarks</div>
+                    <div style="font-size:0.83rem; line-height:2">
+                        W = Well &nbsp; HP = Handpump<br>
+                        S = School &nbsp; P = Panchayat<br>
+                        PO = Post Office<br>
+                        T/M/Ch/G = Religious<br>
+                        H = Hospital &nbsp; B = Bank
+                    </div>
+                </div>
+            </div>
+            <div
+                style="margin-top:16px; padding-top:16px; border-top: 1px dashed var(--rule); font-size:0.83rem; color: var(--red-mark); font-weight:700; text-align:center">
+                ⭐ Start: North-West corner · Spiral clockwise · End: South-East · No Omission · No Duplication ⭐
+            </div>
+        </div>
+
+        <!-- ─── SECTION 7: HAIDERPUR AREA MAP ─── -->
+        <div class="section-header" id="area-map">
+            <div class="section-number" style="background:var(--green)">📍</div>
+            <div>
+                <h2>My Assigned Area — Haiderpur Village</h2>
+                <p>Interactive map of your census area. Use drawing tools to mark zones, boundaries, and routes.</p>
+            </div>
+        </div>
+
+        <div class="area-map-wrapper">
+            <div class="leaflet-container-wrap">
+                <div id="haiderpur-map"></div>
+            </div>
+            <div class="area-info-panel">
+                <div class="area-info-card">
+                    <h4>📋 Area Details</h4>
+                    <ul>
+                        <li><strong>Village:</strong> Haiderpur</li>
+                        <li><strong>District:</strong> North West Delhi</li>
+                        <li><strong>Pin Code:</strong> 110088</li>
+                        <li><strong>State:</strong> NCT of Delhi</li>
+                    </ul>
+                </div>
+                <div class="area-info-card">
+                    <h4>🚇 Nearby Landmarks</h4>
+                    <ul>
+                        <li>Haiderpur Badli Mor Metro (Yellow + Magenta)</li>
+                        <li>Shalimar Bagh</li>
+                        <li>Rohini Sector 13, 15, 18</li>
+                        <li>Pitampura / Adarsh Nagar</li>
+                        <li>Jahangirpuri</li>
+                    </ul>
+                </div>
+                <div class="area-info-card">
+                    <h4>🗺️ Map Tools</h4>
+                    <p style="font-size:0.8rem;color:var(--slate)">Use the toolbar on the map to draw:</p>
+                    <ul>
+                        <li><strong>Polygons</strong> — Mark zone boundaries</li>
+                        <li><strong>Lines</strong> — Trace roads & paths</li>
+                        <li><strong>Markers</strong> — Pin landmarks</li>
+                        <li><strong>Rectangles</strong> — Block boundaries</li>
+                    </ul>
+                    <p style="font-size:0.75rem;color:var(--muted);margin-top:8px">Drawings are saved automatically to your browser.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+
+    <footer>
+        <strong>Census 2027 Nazari Naksha Field Guide</strong><br>
+        Prepared as a reference aid for enumerators · House Listing Operation (Phase I)<br>
+        <span style="margin-top:8px; display:block">Always follow official instructions from your Charge Officer and the
+            HLO App. This guide supplements but does not replace official training materials.</span>
+    </footer>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">✓ Progress saved</div>
+
+    <!-- MAP BOARD OVERLAY -->
+    <div class="map-board-overlay" id="mapBoardOverlay">
+        <div class="mb-header">
+            <h3>🗺️ Nazari Naksha — Map Board</h3>
+            <div class="mb-header-actions">
+                <button class="mb-btn" onclick="mbUndo()" title="Undo">↩ Undo</button>
+                <button class="mb-btn" onclick="mbRedo()" title="Redo">↪ Redo</button>
+                <button class="mb-btn danger" onclick="mbClear()">🗑 Clear</button>
+                <button class="mb-btn primary" onclick="mbExport()">💾 Export PNG</button>
+                <button class="mb-close" onclick="closeMapBoard()">✕</button>
+            </div>
+        </div>
+        <div class="mb-body">
+            <div class="mb-toolbar" id="mbToolbar">
+                <div class="mb-section-title">Drawing</div>
+                <div class="mb-tool-group">
+                    <button class="mb-tool active" data-tool="pencil" onclick="mbSetTool('pencil',this)">
+                        <span class="mb-tool-icon">✏️</span><span class="mb-tool-label">Pencil</span>
+                    </button>
+                    <button class="mb-tool" data-tool="line" onclick="mbSetTool('line',this)">
+                        <span class="mb-tool-icon">📏</span><span class="mb-tool-label">Straight Line</span>
+                    </button>
+                    <button class="mb-tool" data-tool="eraser" onclick="mbSetTool('eraser',this)">
+                        <span class="mb-tool-icon">🧹</span><span class="mb-tool-label">Eraser</span>
+                    </button>
+                </div>
+
+                <div class="mb-section-title">Road Types</div>
+                <div class="mb-tool-group">
+                    <button class="mb-tool" data-tool="road_paved" onclick="mbSetTool('road_paved',this)">
+                        <span class="mb-tool-icon">━</span><span class="mb-tool-label">Paved Road</span>
+                    </button>
+                    <button class="mb-tool" data-tool="road_unpaved" onclick="mbSetTool('road_unpaved',this)">
+                        <span class="mb-tool-icon">┅</span><span class="mb-tool-label">Unpaved Road</span>
+                    </button>
+                    <button class="mb-tool" data-tool="road_footpath" onclick="mbSetTool('road_footpath',this)">
+                        <span class="mb-tool-icon">┈</span><span class="mb-tool-label">Footpath/Gali</span>
+                    </button>
+                    <button class="mb-tool" data-tool="road_railway" onclick="mbSetTool('road_railway',this)">
+                        <span class="mb-tool-icon">╪</span><span class="mb-tool-label">Railway</span>
+                    </button>
+                    <button class="mb-tool" data-tool="road_boundary" onclick="mbSetTool('road_boundary',this)">
+                        <span class="mb-tool-icon">┄</span><span class="mb-tool-label">Block Boundary</span>
+                    </button>
+                </div>
+
+                <div class="mb-section-title">Buildings</div>
+                <div class="mb-tool-group">
+                    <button class="mb-tool" data-tool="bld_pukka_res" onclick="mbSetTool('bld_pukka_res',this)">
+                        <span class="mb-tool-icon">□</span><span class="mb-tool-label">Pukka Residential</span>
+                    </button>
+                    <button class="mb-tool" data-tool="bld_pukka_nonres" onclick="mbSetTool('bld_pukka_nonres',this)">
+                        <span class="mb-tool-icon">▨</span><span class="mb-tool-label">Pukka Non-Res</span>
+                    </button>
+                    <button class="mb-tool" data-tool="bld_kaccha_res" onclick="mbSetTool('bld_kaccha_res',this)">
+                        <span class="mb-tool-icon">△</span><span class="mb-tool-label">Kaccha Residential</span>
+                    </button>
+                    <button class="mb-tool" data-tool="bld_kaccha_nonres" onclick="mbSetTool('bld_kaccha_nonres',this)">
+                        <span class="mb-tool-icon">▲</span><span class="mb-tool-label">Kaccha Non-Res</span>
+                    </button>
+                </div>
+
+                <div class="mb-section-title">Landmarks</div>
+                <div class="mb-tool-group">
+                    <button class="mb-tool" data-tool="lm_W" onclick="mbSetTool('lm_W',this)"><span class="mb-tool-icon" style="color:#1565C0;font-weight:900">W</span><span class="mb-tool-label">Well</span></button>
+                    <button class="mb-tool" data-tool="lm_HP" onclick="mbSetTool('lm_HP',this)"><span class="mb-tool-icon" style="color:#1976D2;font-weight:900">HP</span><span class="mb-tool-label">Hand Pump</span></button>
+                    <button class="mb-tool" data-tool="lm_S" onclick="mbSetTool('lm_S',this)"><span class="mb-tool-icon" style="color:#2E7D32;font-weight:900">S</span><span class="mb-tool-label">School</span></button>
+                    <button class="mb-tool" data-tool="lm_T" onclick="mbSetTool('lm_T',this)"><span class="mb-tool-icon" style="color:#E65100;font-weight:900">T</span><span class="mb-tool-label">Temple</span></button>
+                    <button class="mb-tool" data-tool="lm_M" onclick="mbSetTool('lm_M',this)"><span class="mb-tool-icon" style="color:#4A148C;font-weight:900">M</span><span class="mb-tool-label">Mosque</span></button>
+                    <button class="mb-tool" data-tool="lm_H" onclick="mbSetTool('lm_H',this)"><span class="mb-tool-icon" style="color:#6A1B9A;font-weight:900">H</span><span class="mb-tool-label">Hospital</span></button>
+                    <button class="mb-tool" data-tool="lm_PO" onclick="mbSetTool('lm_PO',this)"><span class="mb-tool-icon" style="color:#37474F;font-weight:900">PO</span><span class="mb-tool-label">Post Office</span></button>
+                    <button class="mb-tool" data-tool="lm_B" onclick="mbSetTool('lm_B',this)"><span class="mb-tool-icon" style="color:#AD1457;font-weight:900">B</span><span class="mb-tool-label">Bank</span></button>
+                    <button class="mb-tool" data-tool="lm_G" onclick="mbSetTool('lm_G',this)"><span class="mb-tool-icon" style="color:#F57F17;font-weight:900">G</span><span class="mb-tool-label">Gurudwara</span></button>
+                    <button class="mb-tool" data-tool="lm_Ch" onclick="mbSetTool('lm_Ch',this)"><span class="mb-tool-icon" style="color:#880E4F;font-weight:900">Ch</span><span class="mb-tool-label">Church</span></button>
+                    <button class="mb-tool" data-tool="lm_R" onclick="mbSetTool('lm_R',this)"><span class="mb-tool-icon" style="color:#0277BD;font-weight:900">R</span><span class="mb-tool-label">River/Nala</span></button>
+                    <button class="mb-tool" data-tool="lm_P" onclick="mbSetTool('lm_P',this)"><span class="mb-tool-icon" style="color:#00695C;font-weight:900">P</span><span class="mb-tool-label">Panchayat</span></button>
+                </div>
+
+                <div class="mb-section-title">Numbering</div>
+                <div class="mb-tool-group">
+                    <button class="mb-tool" data-tool="number" onclick="mbSetTool('number',this)">
+                        <span class="mb-tool-icon">🔢</span><span class="mb-tool-label">Building # <span id="mbNextNum" style="color:var(--saffron)">(1)</span></span>
+                    </button>
+                </div>
+
+                <div class="mb-section-title">Stroke Size</div>
+                <div class="mb-prop-row">
+                    <span class="mb-prop-label">Size</span>
+                    <input type="range" class="mb-size-slider" min="1" max="12" value="3" id="mbStrokeSize">
+                </div>
+            </div>
+
+            <div class="mb-canvas-area">
+                <div class="mb-canvas-wrap" id="mbCanvasWrap">
+                    <canvas id="mapCanvas" width="1200" height="900"></canvas>
+                </div>
+                <div class="mb-statusbar">
+                    <span id="mbCoords">x: 0, y: 0</span>
+                    <span id="mbToolName">Pencil</span>
+                    <span>Canvas: 1200 × 900</span>
+                </div>
+            </div>
+
+            <div class="mb-guide-panel">
+                <div class="mb-guide-title">📋 Guided Workflow</div>
+                <div class="mb-guide-step active" data-step="1" onclick="mbSetGuideStep(1)">
+                    <div class="mb-guide-num">1</div>
+                    <div class="mb-guide-text"><strong>Draw Block Boundary</strong><br>Use the dash-dot boundary tool to outline your HLB area</div>
+                </div>
+                <div class="mb-guide-step" data-step="2" onclick="mbSetGuideStep(2)">
+                    <div class="mb-guide-num">2</div>
+                    <div class="mb-guide-text"><strong>Add Roads</strong><br>Draw all paved, unpaved roads and footpaths</div>
+                </div>
+                <div class="mb-guide-step" data-step="3" onclick="mbSetGuideStep(3)">
+                    <div class="mb-guide-num">3</div>
+                    <div class="mb-guide-text"><strong>Place Buildings</strong><br>Stamp pukka (□) and kaccha (△) structures</div>
+                </div>
+                <div class="mb-guide-step" data-step="4" onclick="mbSetGuideStep(4)">
+                    <div class="mb-guide-num">4</div>
+                    <div class="mb-guide-text"><strong>Mark Landmarks</strong><br>Place schools, temples, wells, etc.</div>
+                </div>
+                <div class="mb-guide-step" data-step="5" onclick="mbSetGuideStep(5)">
+                    <div class="mb-guide-num">5</div>
+                    <div class="mb-guide-text"><strong>Number Buildings</strong><br>NW→SE spiral numbering sequence</div>
+                </div>
+                <div class="mb-guide-step" data-step="6" onclick="mbSetGuideStep(6)">
+                    <div class="mb-guide-num">6</div>
+                    <div class="mb-guide-text"><strong>Review & Export</strong><br>Verify map and export as PNG</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+    <script>
+        // ═══════════════════════════════════════════
+        // TOAST NOTIFICATION
+        // ═══════════════════════════════════════════
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg || '✓ Progress saved';
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2000);
+        }
+
+        // ═══════════════════════════════════════════
+        // LOCAL STORAGE — CHECKLIST & PROGRESS
+        // ═══════════════════════════════════════════
+        const LS_CHECKLIST = 'census2027_checklist';
+        const LS_PROGRESS = 'census2027_progress';
+        const LS_CANVAS = 'census2027_canvas';
+        const LS_LEAFLET = 'census2027_leaflet';
+        const LS_BLDNUM = 'census2027_bldnum';
+
+        function saveChecklist() {
+            const data = {};
+            document.querySelectorAll('.check-item input[type="checkbox"]').forEach(cb => {
+                data[cb.id] = cb.checked;
+            });
+            localStorage.setItem(LS_CHECKLIST, JSON.stringify(data));
+        }
+
+        function loadChecklist() {
+            try {
+                const data = JSON.parse(localStorage.getItem(LS_CHECKLIST));
+                if (!data) return;
+                Object.keys(data).forEach(id => {
+                    const cb = document.getElementById(id);
+                    if (cb) {
+                        cb.checked = data[id];
+                        const card = cb.closest('.check-item');
+                        if (card) card.classList.toggle('done', data[id]);
+                    }
+                });
+            } catch(e) {}
+        }
+
+        function saveProgress() {
+            const data = {};
+            document.querySelectorAll('.tracker-task input[type="checkbox"]').forEach(cb => {
+                data[cb.id] = cb.checked;
+            });
+            localStorage.setItem(LS_PROGRESS, JSON.stringify(data));
+        }
+
+        function loadProgress() {
+            try {
+                const data = JSON.parse(localStorage.getItem(LS_PROGRESS));
+                if (!data) return;
+                Object.keys(data).forEach(id => {
+                    const cb = document.getElementById(id);
+                    if (cb) {
+                        cb.checked = data[id];
+                        const card = cb.closest('.tracker-task');
+                        if (card) card.classList.toggle('done', data[id]);
+                    }
+                });
+            } catch(e) {}
+        }
+
+        function resetAllProgress() {
+            if (!confirm('Reset all checklist and progress data? This cannot be undone.')) return;
+            localStorage.removeItem(LS_CHECKLIST);
+            localStorage.removeItem(LS_PROGRESS);
+            document.querySelectorAll('.check-item input, .tracker-task input').forEach(cb => {
+                cb.checked = false;
+                const card = cb.closest('.check-item, .tracker-task');
+                if (card) card.classList.remove('done');
+            });
+            updateProgress();
+            showToast('✓ All progress reset');
+        }
+
+        // ═══════════════════════════════════════════
+        // CHECKLIST & TRACKER TOGGLE FUNCTIONS
+        // ═══════════════════════════════════════════
+        function toggleCheck(el, event) {
+            // If click originated from the checkbox or label, the native behavior handles it
+            if (event && (event.target.tagName === 'INPUT' || event.target.tagName === 'LABEL')) return;
+            const cb = el.querySelector('input[type="checkbox"]');
+            cb.checked = !cb.checked;
+            el.classList.toggle('done', cb.checked);
+            saveChecklist();
+            showToast();
+        }
+
+        function toggleTracker(el, event) {
+            if (event && (event.target.tagName === 'INPUT' || event.target.tagName === 'LABEL')) return;
+            const cb = el.querySelector('input[type="checkbox"]');
+            cb.checked = !cb.checked;
+            el.classList.toggle('done', cb.checked);
+            updateProgress();
+            saveProgress();
+            showToast();
+        }
+
+        function updateProgress() {
+            const all = document.querySelectorAll('.tracker-task input[type="checkbox"]');
+            const done = [...all].filter(c => c.checked).length;
+            const pct = Math.round((done / all.length) * 100);
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressLabel').textContent = done + ' / ' + all.length + ' completed';
+        }
+
+        // Handle label clicks — let native behavior work, then sync state
+        document.querySelectorAll('.check-item label, .tracker-task label').forEach(l => {
+            l.addEventListener('click', e => e.stopPropagation());
+        });
+
+        // Handle native checkbox change events (from clicking checkbox or label directly)
+        document.querySelectorAll('.check-item input, .tracker-task input').forEach(cb => {
+            cb.addEventListener('change', function () {
+                const card = this.closest('.check-item, .tracker-task');
+                if (card.classList.contains('tracker-task')) {
+                    card.classList.toggle('done', this.checked);
+                    updateProgress();
+                    saveProgress();
+                } else {
+                    card.classList.toggle('done', this.checked);
+                    saveChecklist();
+                }
+                showToast();
+            });
+        });
+
+        // Add reset button to progress tracker
+        const trackerEl = document.getElementById('tracker');
+        if (trackerEl) {
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'reset-btn';
+            resetBtn.textContent = '🔄 Reset All Progress';
+            resetBtn.onclick = resetAllProgress;
+            trackerEl.appendChild(resetBtn);
+        }
+
+        // Load saved state
+        loadChecklist();
+        loadProgress();
+        updateProgress();
+
+        // ═══════════════════════════════════════════
+        // LEAFLET MAP — HAIDERPUR
+        // ═══════════════════════════════════════════
+        let leafletMap, drawnItems;
+        function initLeafletMap() {
+            const mapEl = document.getElementById('haiderpur-map');
+            if (!mapEl || leafletMap) return;
+
+            leafletMap = L.map('haiderpur-map', {
+                center: [28.7199, 77.1490],
+                zoom: 16,
+                zoomControl: true
+            });
+
+            // OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(leafletMap);
+
+            // Drawing layer
+            drawnItems = new L.FeatureGroup();
+            leafletMap.addLayer(drawnItems);
+
+            // Draw controls
+            const drawControl = new L.Control.Draw({
+                edit: { featureGroup: drawnItems },
+                draw: {
+                    polygon: { shapeOptions: { color: '#FF6B00', weight: 3 } },
+                    polyline: { shapeOptions: { color: '#0A1628', weight: 3 } },
+                    rectangle: { shapeOptions: { color: '#046A38', weight: 3 } },
+                    circle: { shapeOptions: { color: '#1565C0', weight: 2 } },
+                    marker: true,
+                    circlemarker: false
+                }
+            });
+            leafletMap.addControl(drawControl);
+
+            // Haiderpur marker
+            L.marker([28.7199, 77.1490]).addTo(leafletMap)
+                .bindPopup('<strong>Haiderpur Village</strong><br>Census Area — North West Delhi<br>PIN: 110088')
+                .openPopup();
+
+            // Save drawings
+            leafletMap.on(L.Draw.Event.CREATED, function(e) {
+                drawnItems.addLayer(e.layer);
+                saveLeafletDrawings();
+            });
+            leafletMap.on('draw:edited draw:deleted', saveLeafletDrawings);
+
+            // Load saved drawings
+            loadLeafletDrawings();
+        }
+
+        function saveLeafletDrawings() {
+            try {
+                const data = [];
+                drawnItems.eachLayer(l => {
+                    if (l.toGeoJSON) data.push(l.toGeoJSON());
+                });
+                localStorage.setItem(LS_LEAFLET, JSON.stringify(data));
+            } catch(e) {}
+        }
+
+        function loadLeafletDrawings() {
+            try {
+                const data = JSON.parse(localStorage.getItem(LS_LEAFLET));
+                if (!data || !data.length) return;
+                data.forEach(gj => {
+                    try {
+                        const layer = L.geoJSON(gj, {
+                            style: { color: '#FF6B00', weight: 3 },
+                            pointToLayer: (f, ll) => L.marker(ll)
+                        });
+                        layer.eachLayer(l => drawnItems.addLayer(l));
+                    } catch(e) {}
+                });
+            } catch(e) {}
+        }
+
+        // Lazy-init map when section scrolls into view
+        const mapObserver = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                initLeafletMap();
+                mapObserver.disconnect();
+            }
+        }, { threshold: 0.1 });
+        const mapSection = document.getElementById('haiderpur-map');
+        if (mapSection) mapObserver.observe(mapSection);
+
+        // ═══════════════════════════════════════════
+        // MAP BOARD — CANVAS DRAWING ENGINE
+        // ═══════════════════════════════════════════
+        const canvas = document.getElementById('mapCanvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        let mbCurrentTool = 'pencil';
+        let mbIsDrawing = false;
+        let mbLastX = 0, mbLastY = 0;
+        let mbStartX = 0, mbStartY = 0;
+        let mbHistory = [];
+        let mbHistoryIdx = -1;
+        let mbBuildingNum = 1;
+        let mbCanvasLoaded = false;
+
+        // Resize canvas for mobile/tablet
+        function mbResizeCanvas() {
+            if (!canvas) return;
+            const w = window.innerWidth;
+            if (w <= 600) {
+                canvas.width = Math.min(w - 20, 800);
+                canvas.height = Math.round(canvas.width * 0.75);
+            } else if (w <= 1024) {
+                canvas.width = Math.min(w - 80, 1000);
+                canvas.height = Math.round(canvas.width * 0.75);
+            } else {
+                canvas.width = 1200;
+                canvas.height = 900;
+            }
+            const sizeEl = document.querySelector('.mb-statusbar span:last-child');
+            if (sizeEl) sizeEl.textContent = `Canvas: ${canvas.width} × ${canvas.height}`;
+        }
+
+        function openMapBoard() {
+            document.getElementById('mapBoardOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+            // Try to load saved canvas first
+            const saved = localStorage.getItem(LS_CANVAS);
+            const savedNum = localStorage.getItem(LS_BLDNUM);
+            if (savedNum) {
+                mbBuildingNum = parseInt(savedNum) || 1;
+                const ne = document.getElementById('mbNextNum');
+                if (ne) ne.textContent = '(' + mbBuildingNum + ')';
+            }
+            if (saved && !mbCanvasLoaded) {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0);
+                    mbCanvasLoaded = true;
+                    if (mbHistory.length === 0) { mbHistory.push(saved); mbHistoryIdx = 0; }
+                };
+                img.src = saved;
+            } else if (!mbCanvasLoaded) {
+                mbResizeCanvas();
+                ctx.fillStyle = 'white';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                mbDrawGrid();
+                mbDrawCompass();
+                mbSaveState();
+                mbCanvasLoaded = true;
+            }
+        }
+
+        function closeMapBoard() {
+            document.getElementById('mapBoardOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+            saveCanvasState();
+        }
+
+        function mbDrawGrid() {
+            if (!ctx) return;
+            ctx.save();
+            ctx.strokeStyle = '#e8e8e8';
+            ctx.lineWidth = 0.5;
+            for (let x = 0; x <= canvas.width; x += 30) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+            }
+            for (let y = 0; y <= canvas.height; y += 30) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function mbDrawCompass() {
+            if (!ctx) return;
+            const cx = canvas.width - 50, cy = 50;
+            ctx.save();
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(cx, cy - 25); ctx.lineTo(cx, cy + 20); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx - 5, cy - 18); ctx.lineTo(cx, cy - 25); ctx.lineTo(cx + 5, cy - 18); ctx.fill();
+            ctx.font = 'bold 12px DM Sans, sans-serif'; ctx.fillStyle = '#D12B2B'; ctx.textAlign = 'center';
+            ctx.fillText('N', cx, cy - 28);
+            ctx.font = '10px DM Sans, sans-serif'; ctx.fillStyle = '#999';
+            ctx.fillText('S', cx, cy + 32);
+            ctx.textAlign = 'right'; ctx.fillText('W', cx - 18, cy + 4);
+            ctx.textAlign = 'left'; ctx.fillText('E', cx + 15, cy + 4);
+            ctx.restore();
+        }
+
+        function mbSetTool(tool, btn) {
+            mbCurrentTool = tool;
+            document.querySelectorAll('.mb-tool').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const names = {
+                pencil: 'Pencil', line: 'Straight Line', eraser: 'Eraser',
+                road_paved: 'Paved Road', road_unpaved: 'Unpaved Road', road_footpath: 'Footpath',
+                road_railway: 'Railway', road_boundary: 'Block Boundary',
+                bld_pukka_res: 'Pukka Residential', bld_pukka_nonres: 'Pukka Non-Res',
+                bld_kaccha_res: 'Kaccha Residential', bld_kaccha_nonres: 'Kaccha Non-Res',
+                number: 'Building Number'
+            };
+            const el = document.getElementById('mbToolName');
+            if (el) el.textContent = names[tool] || tool.replace('lm_', 'Landmark: ');
+        }
+
+        function mbGetPos(e) {
+            const r = canvas.getBoundingClientRect();
+            const t = e.touches ? e.touches[0] : e;
+            // Scale for CSS-resized canvas (mobile/tablet)
+            const scaleX = canvas.width / r.width;
+            const scaleY = canvas.height / r.height;
+            return { x: (t.clientX - r.left) * scaleX, y: (t.clientY - r.top) * scaleY };
+        }
+
+        function mbSaveState() {
+            if (!ctx) return;
+            mbHistoryIdx++;
+            mbHistory = mbHistory.slice(0, mbHistoryIdx);
+            mbHistory.push(canvas.toDataURL());
+            if (mbHistory.length > 50) { mbHistory.shift(); mbHistoryIdx--; }
+        }
+
+        function mbUndo() {
+            if (mbHistoryIdx <= 0) return;
+            mbHistoryIdx--;
+            const img = new Image();
+            img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
+            img.src = mbHistory[mbHistoryIdx];
+        }
+
+        function mbRedo() {
+            if (mbHistoryIdx >= mbHistory.length - 1) return;
+            mbHistoryIdx++;
+            const img = new Image();
+            img.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(img, 0, 0); };
+            img.src = mbHistory[mbHistoryIdx];
+        }
+
+        function mbClear() {
+            if (!confirm('Clear the entire canvas? This will erase your map.')) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            mbDrawGrid();
+            mbDrawCompass();
+            mbSaveState();
+            mbBuildingNum = 1;
+            const numEl = document.getElementById('mbNextNum');
+            if (numEl) numEl.textContent = '(1)';
+            saveCanvasState();
+        }
+
+        function mbExport() {
+            const link = document.createElement('a');
+            link.download = 'nazari_naksha_map.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('✓ Map exported as PNG');
+        }
+
+        function saveCanvasState() {
+            try {
+                localStorage.setItem(LS_CANVAS, canvas.toDataURL());
+                localStorage.setItem(LS_BLDNUM, mbBuildingNum);
+            } catch(e) {
+                // localStorage might be full, try JPEG at lower quality
+                try { localStorage.setItem(LS_CANVAS, canvas.toDataURL('image/jpeg', 0.6)); } catch(e2) {}
+            }
+        }
+
+        // Road style helpers
+        function mbApplyRoadStyle(tool) {
+            const sz = parseInt(document.getElementById('mbStrokeSize').value) || 3;
+            ctx.strokeStyle = '#333'; ctx.lineWidth = sz;
+            ctx.setLineDash([]);
+            if (tool === 'road_paved') { ctx.lineWidth = sz + 2; }
+            else if (tool === 'road_unpaved') { ctx.setLineDash([10, 6]); }
+            else if (tool === 'road_footpath') { ctx.setLineDash([3, 5]); ctx.lineWidth = sz - 0.5; ctx.strokeStyle = '#777'; }
+            else if (tool === 'road_railway') { ctx.lineWidth = sz + 1; }
+            else if (tool === 'road_boundary') { ctx.setLineDash([12, 4, 3, 4]); ctx.lineWidth = sz + 1; ctx.strokeStyle = '#0A1628'; }
+        }
+
+        // Draw railway cross-ties
+        function mbDrawRailwayCrossTies(x1, y1, x2, y2) {
+            const len = Math.sqrt((x2-x1)**2 + (y2-y1)**2);
+            const dx = (x2-x1)/len, dy = (y2-y1)/len;
+            const px = -dy, py = dx;
+            ctx.save(); ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5; ctx.setLineDash([]);
+            for (let d = 0; d < len; d += 15) {
+                const cx = x1 + dx * d, cy = y1 + dy * d;
+                ctx.beginPath();
+                ctx.moveTo(cx + px * 6, cy + py * 6);
+                ctx.lineTo(cx - px * 6, cy - py * 6);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Stamp building symbol
+        function mbStampBuilding(x, y, type) {
+            const s = 20;
+            ctx.save();
+            ctx.strokeStyle = '#0A1628'; ctx.lineWidth = 2; ctx.fillStyle = 'white';
+            if (type === 'bld_pukka_res') {
+                ctx.fillRect(x - s/2, y - s/2, s, s);
+                ctx.strokeRect(x - s/2, y - s/2, s, s);
+            } else if (type === 'bld_pukka_nonres') {
+                ctx.fillRect(x - s/2, y - s/2, s, s);
+                ctx.strokeRect(x - s/2, y - s/2, s, s);
+                ctx.beginPath(); ctx.moveTo(x - s/2, y - s/2); ctx.lineTo(x + s/2, y + s/2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x - s/2, y); ctx.lineTo(x, y + s/2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x, y - s/2); ctx.lineTo(x + s/2, y); ctx.stroke();
+            } else if (type === 'bld_kaccha_res') {
+                ctx.beginPath(); ctx.moveTo(x, y - s/2); ctx.lineTo(x + s/2, y + s/2); ctx.lineTo(x - s/2, y + s/2); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+            } else if (type === 'bld_kaccha_nonres') {
+                ctx.beginPath(); ctx.moveTo(x, y - s/2); ctx.lineTo(x + s/2, y + s/2); ctx.lineTo(x - s/2, y + s/2); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x - s/4, y + s/4); ctx.lineTo(x + s/4, y + s/2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + s/2, y + s/2); ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // Stamp landmark — Census-standard symbols
+        function mbStampLandmark(x, y, code) {
+            const label = code.replace('lm_', '');
+            ctx.save();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const s = 16; // half-size
+
+            if (label === 'W') {
+                // Well — circle with dot (water source)
+                ctx.strokeStyle = '#1565C0'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(x, y, s-2, 0, Math.PI*2); ctx.stroke();
+                ctx.fillStyle = '#1565C0';
+                ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI*2); ctx.fill();
+                ctx.font = 'bold 8px DM Sans'; ctx.fillText('W', x, y+s+8);
+            } else if (label === 'HP') {
+                // Hand Pump — inverted triangle with line
+                ctx.strokeStyle = '#1976D2'; ctx.lineWidth = 2; ctx.fillStyle = '#E3F2FD';
+                ctx.beginPath(); ctx.moveTo(x-s+4,y-s+4); ctx.lineTo(x+s-4,y-s+4); ctx.lineTo(x,y+s-4); ctx.closePath();
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x,y-s+4); ctx.lineTo(x,y-s-4); ctx.strokeStyle='#1976D2'; ctx.stroke();
+                ctx.fillStyle = '#1976D2'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('HP', x, y+s+8);
+            } else if (label === 'R') {
+                // River/Nala — wavy line
+                ctx.strokeStyle = '#0277BD'; ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(x-s, y-2); ctx.quadraticCurveTo(x-s/2,y-8,x,y-2); ctx.quadraticCurveTo(x+s/2,y+4,x+s,y-2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(x-s, y+5); ctx.quadraticCurveTo(x-s/2,y-1,x,y+5); ctx.quadraticCurveTo(x+s/2,y+11,x+s,y+5);
+                ctx.stroke();
+                ctx.fillStyle = '#0277BD'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('R', x, y+s+8);
+            } else if (label === 'T') {
+                // Temple — flag/pennant on pole
+                ctx.strokeStyle = '#E65100'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x,y+s); ctx.lineTo(x,y-s); ctx.stroke();
+                ctx.fillStyle = '#FF6B00';
+                ctx.beginPath(); ctx.moveTo(x,y-s); ctx.lineTo(x+s,y-s+6); ctx.lineTo(x,y-s+12); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#E65100'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('T', x, y+s+8);
+            } else if (label === 'M') {
+                // Mosque — crescent
+                ctx.strokeStyle = '#4A148C'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(x, y, s-3, 0, Math.PI*2); ctx.stroke();
+                ctx.fillStyle = '#EDE7F6';
+                ctx.beginPath(); ctx.arc(x, y, s-4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#4A148C'; ctx.font = 'bold 11px serif'; ctx.fillText('☪', x, y+1);
+                ctx.font = 'bold 8px DM Sans'; ctx.fillText('M', x, y+s+8);
+            } else if (label === 'Ch') {
+                // Church — cross
+                ctx.strokeStyle = '#880E4F'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(x,y-s+2); ctx.lineTo(x,y+s-2); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x-s+5,y-s/3); ctx.lineTo(x+s-5,y-s/3); ctx.stroke();
+                ctx.fillStyle = '#880E4F'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('Ch', x, y+s+8);
+            } else if (label === 'G') {
+                // Gurudwara — khanda outline
+                ctx.strokeStyle = '#F57F17'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(x, y, s-3, 0, Math.PI*2); ctx.stroke();
+                ctx.fillStyle = '#FFF8E1';
+                ctx.beginPath(); ctx.arc(x, y, s-4, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = '#F57F17'; ctx.font = 'bold 11px serif'; ctx.fillText('☬', x, y+1);
+                ctx.font = 'bold 8px DM Sans'; ctx.fillText('G', x, y+s+8);
+            } else if (label === 'S') {
+                // School — flag on building
+                ctx.fillStyle = '#E8F5E9'; ctx.strokeStyle = '#2E7D32'; ctx.lineWidth = 2;
+                ctx.fillRect(x-s+2, y-s/2+2, (s-2)*2, s-2);
+                ctx.strokeRect(x-s+2, y-s/2+2, (s-2)*2, s-2);
+                ctx.strokeStyle = '#2E7D32'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(x+s-4,y-s/2+2); ctx.lineTo(x+s-4,y-s); ctx.stroke();
+                ctx.fillStyle = '#2E7D32';
+                ctx.beginPath(); ctx.moveTo(x+s-4,y-s); ctx.lineTo(x+s+6,y-s+4); ctx.lineTo(x+s-4,y-s+8); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#2E7D32'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('S', x, y+s+6);
+            } else if (label === 'H') {
+                // Hospital — cross in square
+                ctx.fillStyle = '#F3E5F5'; ctx.strokeStyle = '#6A1B9A'; ctx.lineWidth = 2;
+                ctx.fillRect(x-s+2, y-s+2, (s-2)*2, (s-2)*2);
+                ctx.strokeRect(x-s+2, y-s+2, (s-2)*2, (s-2)*2);
+                ctx.fillStyle = '#D32F2F';
+                ctx.fillRect(x-3, y-s+5, 6, s*2-10);
+                ctx.fillRect(x-s+5, y-3, s*2-10, 6);
+                ctx.fillStyle = '#6A1B9A'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('H', x, y+s+8);
+            } else if (label === 'PO') {
+                // Post Office — envelope shape
+                ctx.fillStyle = '#ECEFF1'; ctx.strokeStyle = '#37474F'; ctx.lineWidth = 2;
+                ctx.fillRect(x-s+2, y-s/2+2, (s-2)*2, s);
+                ctx.strokeRect(x-s+2, y-s/2+2, (s-2)*2, s);
+                ctx.beginPath(); ctx.moveTo(x-s+2, y-s/2+2); ctx.lineTo(x, y+2); ctx.lineTo(x+s-2, y-s/2+2); ctx.strokeStyle='#37474F'; ctx.stroke();
+                ctx.fillStyle = '#37474F'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('PO', x, y+s+6);
+            } else if (label === 'B') {
+                // Bank — columns
+                ctx.strokeStyle = '#AD1457'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(x-s+2,y-s+6); ctx.lineTo(x,y-s); ctx.lineTo(x+s-2,y-s+6); ctx.closePath(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x-s+2,y+s-4); ctx.lineTo(x+s-2,y+s-4); ctx.stroke();
+                ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.moveTo(x-s/2,y-s+6); ctx.lineTo(x-s/2,y+s-4); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x,y-s+6); ctx.lineTo(x,y+s-4); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(x+s/2,y-s+6); ctx.lineTo(x+s/2,y+s-4); ctx.stroke();
+                ctx.fillStyle = '#AD1457'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('B', x, y+s+8);
+            } else if (label === 'P') {
+                // Panchayat — house shape
+                ctx.fillStyle = '#E0F2F1'; ctx.strokeStyle = '#00695C'; ctx.lineWidth = 2;
+                ctx.fillRect(x-s+4, y-2, (s-4)*2, s);
+                ctx.strokeRect(x-s+4, y-2, (s-4)*2, s);
+                ctx.beginPath(); ctx.moveTo(x-s+2,y-2); ctx.lineTo(x,y-s+2); ctx.lineTo(x+s-2,y-2); ctx.closePath();
+                ctx.fillStyle = '#B2DFDB'; ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#00695C'; ctx.font = 'bold 8px DM Sans'; ctx.fillText('P', x, y+s+8);
+            }
+            ctx.restore();
+        }
+
+        // Stamp building number
+        function mbStampNumber(x, y) {
+            ctx.save();
+            ctx.fillStyle = 'white';
+            ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#FF6B00'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(x, y, 12, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#FF6B00'; ctx.font = 'bold 11px DM Sans, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(mbBuildingNum, x, y);
+            ctx.restore();
+            mbBuildingNum++;
+            const numEl = document.getElementById('mbNextNum');
+            if (numEl) numEl.textContent = '(' + mbBuildingNum + ')';
+        }
+
+        // Guide steps
+        function mbSetGuideStep(step) {
+            document.querySelectorAll('.mb-guide-step').forEach(s => {
+                const n = parseInt(s.dataset.step);
+                s.classList.remove('active', 'completed');
+                if (n < step) s.classList.add('completed');
+                if (n === step) s.classList.add('active');
+            });
+            // Auto-select relevant tool
+            const toolMap = { 1: 'road_boundary', 2: 'road_paved', 3: 'bld_pukka_res', 4: 'lm_S', 5: 'number', 6: 'pencil' };
+            const t = toolMap[step];
+            if (t) {
+                const btn = document.querySelector(`[data-tool="${t}"]`);
+                if (btn) mbSetTool(t, btn);
+            }
+        }
+
+        // Canvas event handlers
+        if (canvas) {
+            function handleStart(e) {
+                e.preventDefault();
+                const p = mbGetPos(e);
+                mbIsDrawing = true;
+                mbLastX = p.x; mbLastY = p.y;
+                mbStartX = p.x; mbStartY = p.y;
+
+                // Stamp tools — single click
+                if (mbCurrentTool.startsWith('bld_')) {
+                    mbStampBuilding(p.x, p.y, mbCurrentTool);
+                    mbSaveState(); saveCanvasState(); mbIsDrawing = false; return;
+                }
+                if (mbCurrentTool.startsWith('lm_')) {
+                    mbStampLandmark(p.x, p.y, mbCurrentTool);
+                    mbSaveState(); saveCanvasState(); mbIsDrawing = false; return;
+                }
+                if (mbCurrentTool === 'number') {
+                    mbStampNumber(p.x, p.y);
+                    mbSaveState(); saveCanvasState(); mbIsDrawing = false; return;
+                }
+
+                if (mbCurrentTool === 'pencil' || mbCurrentTool === 'eraser') {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                }
+            }
+
+            function handleMove(e) {
+                e.preventDefault();
+                const p = mbGetPos(e);
+                const coordsEl = document.getElementById('mbCoords');
+                if (coordsEl) coordsEl.textContent = `x: ${Math.round(p.x)}, y: ${Math.round(p.y)}`;
+
+                if (!mbIsDrawing) return;
+                const sz = parseInt(document.getElementById('mbStrokeSize').value) || 3;
+
+                if (mbCurrentTool === 'pencil') {
+                    ctx.strokeStyle = '#333'; ctx.lineWidth = sz; ctx.lineCap = 'round'; ctx.setLineDash([]);
+                    ctx.lineTo(p.x, p.y); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+                } else if (mbCurrentTool === 'eraser') {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.lineWidth = sz * 4; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(mbLastX, mbLastY); ctx.lineTo(p.x, p.y); ctx.stroke();
+                    ctx.restore();
+                    // Redraw grid where erased
+                }
+                mbLastX = p.x; mbLastY = p.y;
+            }
+
+            function handleEnd(e) {
+                if (!mbIsDrawing) return;
+                mbIsDrawing = false;
+                const p = e.changedTouches ? { x: mbLastX, y: mbLastY } : mbGetPos(e);
+
+                // Line-based tools
+                if (mbCurrentTool === 'line' || mbCurrentTool.startsWith('road_')) {
+                    ctx.save();
+                    if (mbCurrentTool === 'line') {
+                        ctx.strokeStyle = '#333'; ctx.lineWidth = parseInt(document.getElementById('mbStrokeSize').value) || 3;
+                        ctx.setLineDash([]); ctx.lineCap = 'round';
+                    } else {
+                        mbApplyRoadStyle(mbCurrentTool);
+                        ctx.lineCap = 'round';
+                    }
+                    ctx.beginPath();
+                    ctx.moveTo(mbStartX, mbStartY);
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+
+                    if (mbCurrentTool === 'road_railway') {
+                        mbDrawRailwayCrossTies(mbStartX, mbStartY, p.x, p.y);
+                    }
+                }
+
+                mbSaveState();
+                saveCanvasState();
+            }
+
+            canvas.addEventListener('mousedown', handleStart);
+            canvas.addEventListener('mousemove', handleMove);
+            canvas.addEventListener('mouseup', handleEnd);
+            canvas.addEventListener('mouseleave', handleEnd);
+            canvas.addEventListener('touchstart', handleStart, { passive: false });
+            canvas.addEventListener('touchmove', handleMove, { passive: false });
+            canvas.addEventListener('touchend', handleEnd);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'z') { e.preventDefault(); mbUndo(); }
+            if (e.ctrlKey && e.key === 'y') { e.preventDefault(); mbRedo(); }
+            if (e.key === 'Escape') closeMapBoard();
+        });
+
+        // Auto-save canvas when tab is closed / hidden
+        window.addEventListener('beforeunload', () => {
+            if (mbCanvasLoaded && canvas) saveCanvasState();
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && mbCanvasLoaded && canvas) saveCanvasState();
+        });
+
+        // Periodic auto-save every 30 seconds
+        setInterval(() => {
+            if (mbCanvasLoaded && canvas && document.getElementById('mapBoardOverlay').classList.contains('active')) {
+                saveCanvasState();
+            }
+        }, 30000);
+    </script>
+</body>
+
+</html>
